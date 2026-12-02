@@ -2,7 +2,7 @@
 
 A live stats board for the **Scholarship Dinners – Seat Requests** Google Sheet: requests per event and brand, timeline, visa status, where guests live, how they heard about the dinners, traffic source, and ticketing and check-in progress. Same look as the Scorp outcomes dashboard.
 
-- **Live page:** https://fahadasif1.github.io/scholarship-dinners-dashboard/
+- **Live page:** https://events.convosoft.uk (also https://fahadasif1.github.io/scholarship-dinners-dashboard/)
 - **Repo:** https://github.com/fahadasif1/scholarship-dinners-dashboard (public, GitHub Pages from `main`, root)
 
 ## Using it
@@ -26,6 +26,7 @@ A live stats board for the **Scholarship Dinners – Seat Requests** Google Shee
 - The browser reads the sheet straight from Google and keeps it in memory. Names, phone numbers and emails are never shown, exported or sent anywhere; only counts are.
 - The stats-only sheet's ID is in the public repo, so anyone who finds it can read the rows in that sheet. Keep personal columns out of it. Google shares a whole spreadsheet, not single tabs, so never add contact details as another tab there.
 - If the sheet has no `Postcode` column, the *Where they live* card and its filter are hidden.
+- **Same IP address** (from 2 Dec 2026): the stats sheet's column U "Same IP group" (its own formula in U1) gives bookings sent from the same IP the same label (`IP<n>`); the IP itself stays in the private master sheet. The board shows a *Same IP address* tile, a *possible duplicates* card (pink = not flagged as Duplicate?, struck through = already flagged) and a *Count each IP address once* toggle. If the column is missing, all three are hidden.
 
 ## Develop
 
