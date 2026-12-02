@@ -148,6 +148,12 @@ tr:last-child td{border-bottom:0}
 td.h{background:rgba(var(--heat),calc(var(--a)*.45))}
 tfoot td{font-weight:600;border-top:1px solid var(--line2)}
 .scroll{overflow-x:auto}
+#ipdup table{min-width:720px}#ipdup td{vertical-align:top}#ipdup th:nth-child(n+4),#ipdup td:nth-child(n+4){text-align:left}#ipdup td.refs{text-align:left;line-height:1.9}
+.ref{display:inline-block;font-family:var(--mono);font-size:11.5px;padding:1px 8px;margin:0 6px 4px 0;border-radius:999px;border:1px solid var(--line2);color:var(--ink);white-space:nowrap}
+.kpi .kl{all:unset;cursor:pointer;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.ref small{font-family:inherit;color:var(--ink3);margin-left:6px}
+.ref.flag{border-color:color-mix(in srgb,var(--ink3) 50%,transparent);color:var(--ink3);text-decoration:line-through}
+.ref.ok{border-color:color-mix(in srgb,var(--rose) 70%,transparent);background:color-mix(in srgb,var(--rose) 10%,transparent)}
 #hm-day{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:999px;background:var(--panel2);color:var(--ink);border:1px solid var(--line2)}
 #heat table{min-width:640px}#heat td,#heat th{text-align:center;padding:6px 4px}#heat td:first-child,#heat th:first-child{text-align:left;padding-left:10px;white-space:nowrap}#heat td.pk{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700}#heat td.tt{font-weight:600}
 #tip{position:fixed;z-index:60;pointer-events:none;background:var(--pop);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font-size:12.5px;box-shadow:var(--shadow);opacity:0;transition:opacity .12s;max-width:260px}
@@ -262,10 +268,12 @@ footer{margin-top:30px;color:var(--ink3);font-size:12.5px;line-height:1.6}
 
     <div class="card w12"><h2>Event-night readiness</h2><div class="cap">Tickets sent and guests checked in at the door, per event. Updates as the sheet's “Ticket sent” and “Checked in” columns are ticked.</div><div class="scroll" id="ready"></div></div>
 
+    <div class="card w12" id="ipcard"><h2>Same IP address: possible duplicates</h2><div class="cap" id="ip-cap"></div><div class="scroll" id="ipdup"></div></div>
+
   </div>
 
   <footer>
-    Names, phone numbers and emails in the sheet are never shown, exported or sent anywhere: only counts are. The page re-reads the sheet every two minutes.
+    Names, phone numbers, emails and IP addresses are never shown, exported or sent anywhere: only counts and booking references are. Bookings sent from the same IP address are linked by a group label only (for example IP812), never by the address itself. The page re-reads the sheet every two minutes.
     <span id="fnote"></span>
   </footer>
 </div>
@@ -361,6 +369,7 @@ function buildRows(text) {
       t, day: t ? dayKey(t) : "", hour: t ? t.getHours() : -1,
       event: ev.label, eventDate: ev.date, moved: ev.moved, movedFrom: ev.from,
       brand, variant: g(r, "Page variant") || "(none)",
+      ref: g(r, "Reference"), status: g(r, "Status") || "Pending", ipg: g(r, "Same IP group"), ipRepeat: false,
       dup: truthy(g(r, "Duplicate?")),
       visa: g(r, "Visa status") || "Not given",
       heard: heard || "Not given",
@@ -370,7 +379,10 @@ function buildRows(text) {
       ticket: truthy(g(r, "Ticket sent")), checked: truthy(g(r, "Checked in (ID seen)")),
     });
   }
-  return { rows, hasPostcode: col("Postcode") !== undefined };
+  const groups = new Map();                  // bookings sent from the same IP address (anonymous label from the stats sheet)
+  for (const r of rows) if (r.ipg) (groups.get(r.ipg) || groups.set(r.ipg, []).get(r.ipg)).push(r);
+  for (const g of groups.values()) { g.sort((a, b) => (a.t || 0) - (b.t || 0)); g.slice(1).forEach(r => { r.ipRepeat = true; }); }
+  return { rows, groups, hasPostcode: col("Postcode") !== undefined, hasIp: col("Same IP group") !== undefined };
 }
 
 /* ---------- state ---------- */
@@ -384,7 +396,7 @@ const DIMS = [
   { id: "variant", label: "Page",          get: r => r.variant },
 ];
 const DIM = Object.fromEntries(DIMS.map(d => [d.id, d]));
-let DATA = null, sheet = null, F = {}, withDups = false, tlMode = "day", loadedAt = null, timer = null;
+let DATA = null, sheet = null, F = {}, withDups = false, oneIp = false, tlMode = "day", loadedAt = null, timer = null;
 const evColor = {};                          // event label -> colour, by date order
 
 function matches(r, skip) {
@@ -393,7 +405,7 @@ function matches(r, skip) {
 }
 function pool(skipDim, includeDups) {        // rows passing every filter except `skipDim`
   const keep = includeDups === undefined ? withDups : includeDups;
-  return DATA.rows.filter(r => (keep || !r.dup) && matches(r, skipDim));
+  return DATA.rows.filter(r => (keep || !r.dup) && !(oneIp && r.ipRepeat) && matches(r, skipDim));
 }
 function countBy(rows, fn) { const m = new Map(); for (const r of rows) { const k = fn(r); m.set(k, (m.get(k) || 0) + 1); } return m; }
 function toggle(dim, val) {
@@ -441,6 +453,13 @@ function renderFilters() {
   t.innerHTML = `<input type="checkbox" ${withDups ? "checked" : ""}> Include flagged duplicates`;
   t.querySelector("input").onchange = e => { withDups = e.target.checked; render(); };
   host.appendChild(t);
+  if (DATA.hasIp) {
+    const u = document.createElement("label");
+    u.className = "toggle"; u.title = "Keep only the first booking from each IP address that sent more than one";
+    u.innerHTML = `<input type="checkbox" ${oneIp ? "checked" : ""}> Count each IP address once`;
+    u.querySelector("input").onchange = e => { oneIp = e.target.checked; render(); };
+    host.appendChild(u);
+  }
   keepOpen = null;
 }
 let keepOpen = null;
@@ -456,7 +475,7 @@ function renderChips() {
     c.querySelector("button").onclick = () => toggle(d.id, v);
     box.appendChild(c);
   }
-  $("#reset").style.visibility = any || withDups ? "visible" : "hidden";
+  $("#reset").style.visibility = any || withDups || oneIp ? "visible" : "hidden";
 }
 
 function renderEvents() {
@@ -494,14 +513,19 @@ function renderKpis() {
   const ago = last ? (() => { const m = Math.round((now - last) / 6e4); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago"; })() : "–";
   const delta = d1 - d0;
   const items = [
-    ["Seat requests", fmt(v.length), withDups ? "duplicates included" : `${fmt(dupRows)} flagged duplicates left out`],
+    ["Seat requests", fmt(v.length), (withDups ? "duplicates included" : `${fmt(dupRows)} flagged duplicates left out`) + (oneIp ? " · each IP once" : "")],
     ["Last 24 hours", fmt(d1), d0 || d1 ? `<span class="${delta >= 0 ? "up" : "down"}">${delta >= 0 ? "▲" : "▼"} ${fmt(Math.abs(delta))}</span> vs the 24 hours before` : "no recent requests"],
     ["Latest request", ago, last ? new Date(last).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""],
     ["Marketing opt-in", pct(opt, v.length), `${fmt(opt)} said yes`],
     ["Tickets sent", fmt(tk), pct(tk, v.length) + " of requests"],
     ["Checked in", fmt(ck), pct(ck, v.length) + " of requests"],
   ];
+  if (DATA.hasIp) {
+    const s = ipGroups(), n = s.reduce((a, g) => a + g.length, 0), open = s.reduce((a, g) => a + g.filter(r => !r.dup).length, 0);
+    items.splice(1, 0, ["Same IP address", fmt(n), n ? `<button type="button" class="kl" id="to-ip">${fmt(s.length)} IPs · ${fmt(open)} not flagged duplicate ↓</button>` : "no shared IPs"]);
+  }
   $("#kpis").innerHTML = items.map(([l, val, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${val}</div><div class="s">${s}</div></div>`).join("");
+  const ti = $("#to-ip"); if (ti) ti.onclick = () => $("#ipcard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderTimeline() {
@@ -635,6 +659,23 @@ function renderReady() {
   $("#ready").innerHTML = `<table><thead><tr><th>Event</th><th>Requests</th><th>Tickets sent</th><th>Checked in</th><th>Still to send</th></tr></thead><tbody>${evs.map(e => row(e, v.filter(r => r.event === e))).join("")}</tbody><tfoot>${row("All events", v)}</tfoot></table>`;
 }
 
+function ipGroups() {                       // IP groups with at least one booking in the current filters
+  return [...DATA.groups.values()].filter(g => g.some(r => matches(r)));
+}
+function renderIp() {
+  const card = $("#ipcard"); card.hidden = !DATA.hasIp;
+  if (!DATA.hasIp) return;
+  const list = ipGroups().map(g => ({ g, open: g.filter(r => !r.dup).length })).sort((a, b) => b.open - a.open || b.g.length - a.g.length);
+  const when = t => t ? t.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const uniq = (g, fn) => [...new Set(g.map(fn))].map(esc).join("<br>");
+  $("#ip-cap").textContent = list.length
+    ? `${fmt(list.length)} IP addresses sent more than one booking (${fmt(list.reduce((a, x) => a + x.g.length, 0))} bookings). Pink = not flagged as a duplicate in the sheet, struck through = already flagged. One IP can be a shared Wi-Fi (college, office, family), so check the name and phone in the master sheet before acting. IPs are recorded from 14 Nov 2026.`
+    : "No two bookings in this view came from the same IP address. IPs are recorded from 14 Nov 2026.";
+  $("#ipdup").innerHTML = list.length ? `<table><thead><tr><th>Group</th><th>Bookings</th><th>Not flagged</th><th>Event</th><th>Brand</th><th>References (status, time)</th></tr></thead><tbody>` +
+    list.map(({ g, open }) => `<tr><td>${esc(g[0].ipg)}</td><td>${fmt(g.length)}</td><td><b>${fmt(open)}</b></td><td>${uniq(g, r => r.event.split(" · ")[0])}</td><td>${uniq(g, r => r.brand)}</td><td class="refs">${g.map(r => `<span class="ref ${r.dup ? "flag" : "ok"}" title="${r.dup ? "Flagged duplicate" : "Not flagged"}">${esc(r.ref || "no reference")}<small>${esc(r.status)} · ${when(r.t)}</small></span>`).join("")}</td></tr>`).join("") +
+    `</tbody></table>` : "";
+}
+
 function render() {
   if (!DATA) return;
   $("#bl-area").closest(".card").hidden = !DATA.hasPostcode;   // no Postcode column in a stats-only sheet
@@ -646,7 +687,7 @@ function render() {
   barList("#bl-heard", "heard");
   barList("#bl-source", "source");
   barList("#bl-variant", "variant");
-  renderMatrix(); renderHours(); renderReady();
+  renderMatrix(); renderHours(); renderReady(); renderIp();
   saveHash();
 }
 
@@ -675,7 +716,7 @@ async function go(s, view, quiet) {
   try {
     const text = await fetchSheet(s);
     sheet = s;
-    if (view) { F = {}; for (const k in (view.f || {})) F[k] = new Set(view.f[k]); withDups = !!view.d; tlMode = view.m || "day"; }
+    if (view) { F = {}; for (const k in (view.f || {})) F[k] = new Set(view.f[k]); withDups = !!view.d; oneIp = !!view.i; tlMode = view.m || "day"; }
     $("#tl-mode").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.m === tlMode));
     $("#gate").hidden = true; $("#dash").hidden = false;   // visible first, so the charts can measure their width
     ingest(text);
@@ -685,13 +726,13 @@ async function go(s, view, quiet) {
     else { msg.className = "sub err"; msg.textContent = e.message; $("#retry").hidden = false; $("#gate").hidden = false; $("#dash").hidden = true; }
   }
 }
-function saveView() { const f = {}; for (const k in F) if (F[k].size) f[k] = [...F[k]]; return { f, d: withDups ? 1 : 0, m: tlMode }; }
+function saveView() { const f = {}; for (const k in F) if (F[k].size) f[k] = [...F[k]]; return { f, d: withDups ? 1 : 0, i: oneIp ? 1 : 0, m: tlMode }; }
 function viewUrl() { return location.origin + location.pathname + `#sheet=${sheet.id}&gid=${sheet.gid}&v=${b64e(saveView())}`; }
 function saveHash() { try { history.replaceState(null, "", viewUrl()); } catch (e) { /* sandboxed */ } }
 
 $("#retry").onclick = () => go(sheet || DEFAULT_SHEET, null, false);
 $("#refresh").onclick = () => go(sheet, null, false);
-$("#reset").onclick = () => { F = {}; withDups = false; render(); };
+$("#reset").onclick = () => { F = {}; withDups = false; oneIp = false; render(); };
 $("#print").onclick = () => print();
 $("#share").onclick = async () => {
   const b = $("#share"), l = b.querySelector(".lbl-t"), old = l.textContent;
