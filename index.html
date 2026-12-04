@@ -118,6 +118,7 @@ button.ico svg{margin:0}
 .ev .venue{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
 .ev .venue b{display:block;font-weight:600;color:var(--ink)}
 .ev .venue span{display:block}
+.ev .venue .time{margin-top:4px;font-weight:600;color:var(--ink)}
 .ev .big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:10px;font-variant-numeric:tabular-nums}
 .ev .big small{font-size:13px;font-weight:400;color:var(--ink3);letter-spacing:0;margin-left:6px}
 .ev .row{display:flex;justify-content:space-between;color:var(--ink2);font-size:12.5px;margin-top:10px}
@@ -319,6 +320,13 @@ const VENUES = {
   birmingham: ["Royal Shalimar", "238 Highgate Road, Birmingham B12 8EA"],
   canterbury: ["Canterbury Cathedral Lodge", "The Precincts, Canterbury, CT1 2EH"],
 };
+// Evenings that get a card before the first request arrives. The key is the card label ("City · Day D Mon"); rows with the same city and date count on it.
+const NEW_EVENTS = {
+  "Manchester · Mon 14 Dec": { date: new Date(2026, 11, 14), time: "4:00–7:00pm", venue: ["BPP University, St James Building", "79 Oxford Street, Manchester M1 6FQ"] },
+  "London East · Wed 16 Dec": { date: new Date(2026, 11, 16), time: "4:00–7:00pm", venue: ["BPP University", "1 Portsoken Street, London E1 8BT"] },
+};
+const FIX_BEFORE = new Date(2026, 11, 3);   // the date moves above and the city pages only belong to evenings before this day
+const donePage = (label, date) => date && date < FIX_BEFORE && /^(birmingham|manchester|canterbury)/i.test(label) ? label.toLowerCase().split(/[^a-z]/)[0] + ".html" : "";
 const REFRESH_MS = 120000;
 const DEFAULT_SHEET = { id: "1n66qcAVbnR2s8TdpvAn1DhSrcF59yldMhJuH4bzPLdQ", gid: "0" };   // stats-only copy of the seat requests (no names, phones or emails); a #sheet=… link overrides it
 const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
@@ -367,7 +375,7 @@ function parseEvent(raw) {
   const mi = m ? MONTHS.indexOf(m[3].toLowerCase()) : -1;
   if (!m || mi < 0) return { label: s, city: s, date: null, moved: false };
   const city = m[1].trim(), said = +m[2];
-  const fix = EVENT_DATE_FIX[city.toLowerCase()], said0 = new Date(+m[4], mi, said);
+  const said0 = new Date(+m[4], mi, said), fix = said0 < FIX_BEFORE ? EVENT_DATE_FIX[city.toLowerCase()] : undefined;
   const date = fix ? new Date(+m[4], fix[0], fix[1]) : said0, day = date.getDate();
   const wd = date.toLocaleDateString("en-GB", { weekday: "short" });
   const mon = date.toLocaleDateString("en-GB", { month: "short" });
@@ -496,7 +504,7 @@ function renderFilters() {
   keepOpen = null;
 }
 let keepOpen = null;
-const evDate = label => { const r = DATA.rows.find(x => x.event === label); return r && r.eventDate ? +r.eventDate : Infinity; };
+const evDate = label => { const r = DATA.rows.find(x => x.event === label), d = r ? r.eventDate : (NEW_EVENTS[label] || {}).date; return d ? +d : Infinity; };
 
 function renderChips() {
   const box = $("#chips"); box.innerHTML = "";
@@ -526,26 +534,27 @@ function renderEvents() {
   const all = pool("event");
   const byEv = new Map();
   for (const r of all) { const o = byEv.get(r.event) || { n: 0, t: 0, c: 0, moved: 0, from: "", date: r.eventDate }; o.n++; if (r.ticket) o.t++; if (r.checked) o.c++; if (r.moved) { o.moved++; o.from = r.movedFrom; } byEv.set(r.event, o); }
+  for (const [label, e] of Object.entries(NEW_EVENTS)) if (!byEv.has(label)) byEv.set(label, { n: 0, t: 0, c: 0, moved: 0, from: "", date: e.date });
   const list = [...byEv].sort((a, b) => (a[1].date || Infinity) - (b[1].date || Infinity));
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const max = Math.max(1, ...list.map(x => x[1].n));
   const sel = F.event && F.event.size;
   const row = $("#events"), keep = row.dataset.ready ? row.scrollLeft : null;
-  const upcoming = DATA.rows.some(r => r.eventDate && r.eventDate >= today);
+  const upcoming = list.some(([, o]) => o.date && o.date >= today);
   row.innerHTML = list.map(([label, o]) => {
     const [city, when] = label.split(" · ");
     const days = o.date ? Math.round((o.date - today) / 864e5) : null;
     const dtxt = days === null ? "" : days > 1 ? `in ${days} days` : days === 1 ? "tomorrow" : days === 0 ? "today" : "done";
     const c = evColor[label];
-    const venue = VENUES[city.trim().toLowerCase()];
+    const added = NEW_EVENTS[label], venue = added ? added.venue : VENUES[city.trim().toLowerCase()];
     return `<button type="button" class="ev ${F.event && F.event.has(label) ? "sel" : ""}" style="--c:${c}" data-ev="${esc(label)}" ${sel && !F.event.has(label) ? 'aria-pressed="false"' : ""}>
       <div class="when">${esc(when || "")}${dtxt ? " · " + dtxt : ""}</div>
       <div class="city">${esc(city)}</div>
-      ${venue ? `<div class="venue"><b>${esc(venue[0])}</b>${venue.slice(1).map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+      ${venue ? `<div class="venue"><b>${esc(venue[0])}</b>${venue.slice(1).map(x => `<span>${esc(x)}</span>`).join("")}${added ? `<span class="time">${esc(added.time)}</span>` : ""}</div>` : ""}
       <div class="big">${fmt(o.n)}<small>seat requests</small></div>
       <div class="meter"><i style="width:${o.n / max * 100}%"></i></div>
       <div class="row"><span>Tickets sent ${fmt(o.t)}</span><span>Checked in ${fmt(o.c)}</span></div>
-      ${/^(birmingham|manchester)/i.test(label) ? `<div class="note">Event done: open the registered vs attended page →</div>` : ""}
+      ${/^(birmingham|manchester)/.test(donePage(label, o.date)) ? `<div class="note">Event done: open the registered vs attended page →</div>` : ""}
       ${o.moved && !/^canterbury/i.test(label) ? `<div class="note">Includes ${fmt(o.moved)} who signed up when it was listed for ${esc(o.from)}</div>` : ""}
     </button>`;
   }).join("") || `<div class="empty">No events match.</div>`;
@@ -554,7 +563,10 @@ function renderEvents() {
   row.scrollTo({ left: keep ?? row.scrollWidth, behavior: "instant" });
   if (row.clientWidth) row.dataset.ready = "1";
   evArrows();
-  $("#events").querySelectorAll(".ev").forEach(b => b.onclick = () => /^(birmingham|manchester|canterbury)/i.test(b.dataset.ev) ? (location.href = b.dataset.ev.toLowerCase().split(/[^a-z]/)[0] + ".html") : toggle("event", b.dataset.ev));
+  $("#events").querySelectorAll(".ev").forEach(b => b.onclick = () => {
+    const label = b.dataset.ev, o = byEv.get(label), page = donePage(label, o.date);
+    if (page) location.href = page; else if (o.n || (F.event && F.event.has(label))) toggle("event", label);   // a card with no requests has nothing to filter
+  });
 }
 
 function renderKpis() {
@@ -756,7 +768,7 @@ async function fetchSheet(s) {
 }
 function ingest(text) {
   DATA = buildRows(text);
-  const evs = [...new Set(DATA.rows.map(r => r.event))].sort((a, b) => evDate(a) - evDate(b));
+  const evs = [...new Set([...DATA.rows.map(r => r.event), ...Object.keys(NEW_EVENTS)])].sort((a, b) => evDate(a) - evDate(b));
   evs.forEach((e, i) => { evColor[e] = COLORS[i % COLORS.length]; });
   for (const d of DIMS) if (F[d.id]) { for (const v of [...F[d.id]]) if (!DATA.rows.some(r => d.get(r) === v)) F[d.id].delete(v); }
   loadedAt = new Date();
