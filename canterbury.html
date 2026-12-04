@@ -220,7 +220,19 @@ footer{margin-top:30px;color:var(--ink3);font-size:12.5px;line-height:1.6}
   <div class="note"><b>How to read this.</b> “Registered” is one ticket per person (19 repeat bookings left out). “Attended” means the ticket was scanned at the door. Anyone let in without a scan is not counted, so real turnout may be somewhat higher. Rehearsal scans before 2 pm are left out. These are fixed totals read from the Canterbury scanner and master sheets after the event; the filters on the main page do not change them.</div>
 
   <section class="grid kpis" id="kpis"></section>
-  <div class="ins" id="ins"></div>
+  <section class="grid" style="margin-bottom:14px">
+    <div class="card w12"><h2>What Canterbury tells us</h2>
+      <ul style="margin:10px 0 0;padding-left:18px;line-height:1.8;color:var(--ink2)">
+        <li><b>Turnout halved.</b> 11% came, against 26% in Manchester and 22% in Birmingham.</li>
+        <li><b>Two brands brought most of the room.</b> Kings Consultancy and Study Planners had 17% of registrations but 18 of the 29 people who came (62%).</li>
+        <li><b>The biggest lists did not turn up.</b> Study Icon and Students Club registered 100 people between them; 1 came.</li>
+        <li><b>Local students came.</b> CT postcodes: 27% turnout (11 of 41). Everyone else: 8% (18 of 229).</li>
+        <li><b>Some signed up at the door.</b> 3 of the 29 were scanned within a minute of registering, so turnout among advance sign-ups is slightly lower.</li>
+      </ul></div>
+    <div class="card w12"><h2>Compared with earlier cities</h2><div class="cap">Registered people and how many were scanned.</div><div class="att-rows" id="cities"></div></div>
+  </section>
+
+  <div class="ins" id="ins" style="display:none"></div>
 
   <section class="grid">
     <div class="card w12"><div class="head"><div><h2>Did late registrants turn up more?</h2><div class="cap">Registered and attended, grouped by how long before the event the person signed up. The percentage is turnout.</div></div>
@@ -230,9 +242,9 @@ footer{margin-top:30px;color:var(--ink3);font-size:12.5px;line-height:1.6}
     <div class="card w12"><h2>Day by day: when attendees registered</h2><div class="cap">One column per day before the event (0 = the day itself). Grey = registered that day, gold = of those, how many came.</div>
       <div id="daychart"></div></div>
 
-    <div class="card w12"><h2>Same-day registrations</h2><div class="cap">People who registered on the day of the event, by the hour they signed up, and how many came.</div><div id="sameday"></div></div>
+    <div class="card w12"><h2>Same-day registrations · Wed 2 Dec</h2><div class="cap">People who registered on the day of the event (Wed 2 Dec 2026), by the hour they signed up, and how many came. Some of the afternoon ones signed up at the door.</div><div id="sameday"></div></div>
 
-    <div class="card w12"><h2>Same-day registrations: which brand, at what time</h2><div class="cap">The 17 people who registered on the day (2 Dec), by brand and hour (24-hour clock, UK time). Darker means more, gold outline is that brand's busiest hour.</div><div class="scroll" id="sdheat"></div></div>
+    <div class="card w12"><h2>Same-day registrations · Wed 2 Dec: which brand, at what time</h2><div class="cap">The 17 people who registered on the day (2 Dec), by brand and hour (24-hour clock, UK time). Darker means more, gold outline is that brand's busiest hour.</div><div class="scroll" id="sdheat"></div></div>
 
     <div class="card w12"><h2>Door arrivals</h2><div class="cap">Tickets scanned per 15 minutes (first scan only).</div><div id="arrival"></div></div>
 
@@ -243,13 +255,13 @@ footer{margin-top:30px;color:var(--ink3);font-size:12.5px;line-height:1.6}
     <div class="card"><h2>Visa status</h2><div class="cap">What guests told us on the form, and who came.</div><div class="att-rows" id="visa"></div></div>
     <div class="card"><h2>How they heard about us</h2><div class="cap">The “heard about us” answer, and who came.</div><div class="att-rows" id="heard"></div></div>
     <div class="card"><h2>Where they live</h2><div class="cap">UK postcode area from the form (top 11).</div><div class="att-rows" id="pc"></div></div>
-    <div class="card"><h2>Hour they registered</h2><div class="cap">Time of day the form was filled (UK time, 12-hour clock), and who came.</div><div id="hour"></div></div>
-    <div class="card"><h2>Marketing opt-in</h2><div class="cap">Did they agree to hear from us again?</div><div class="att-rows" id="opt"></div></div>
-    <div class="card"><h2>At the door</h2><div class="cap">What the scanner recorded (test scans left out).</div><div class="att-rows" id="door"></div></div>
-    <div class="card"><h2>Raffle tickets at the door</h2><div class="cap">Of the 29 scanned. 31 numbers were attached on the day and 3 voided. Visa status was not recorded at the door; the visa card uses the form answer.</div><div class="att-rows" id="raffle"></div></div>
-    <div class="card"><h2>Compared with earlier cities</h2><div class="cap">Registered people and how many were scanned.</div><div class="att-rows" id="cities"></div></div>
+    <div class="card"><h2>At the door</h2><div class="cap">What the scanner recorded (rehearsal scans left out).</div>
+      <ul style="margin:10px 0 0;padding-left:18px;line-height:1.9;color:var(--ink2)"><li>29 tickets scanned; 3 of them were scanned a second time.</li><li>28 were given a raffle ticket, 1 was not.</li><li>3 raffle numbers were voided; 1 check-in was undone.</li><li>No visa status was recorded at the door.</li></ul></div>
+    <div class="card w12"><h2>Marketing opt-in</h2><div class="cap">Did they agree to hear from us again?</div><div class="att-rows" id="opt"></div></div>
 
-    <div class="card w12"><h2>Same IP address: possible duplicates</h2><div class="cap" id="ip-cap"></div><div class="scroll" id="ipdup"></div></div>
+    <div class="card w12"><h2>Hour they registered</h2><div class="cap">Time of day the form was filled (UK time, 12-hour clock), and who came.</div><div id="hour"></div></div>
+
+    <div class="card w12"><h2>Same IP address: possible duplicates</h2><div class="cap" id="ip-cap"></div><details><summary style="cursor:pointer;margin:10px 0">Show the booking references</summary><div class="scroll" id="ipdup"></div></details></div>
   </section>
   <footer>Source: Canterbury - Event Night Scanner (Tickets, Scanned, Log, Raffle Log tabs) joined to the master sheet on ticket reference, read 4 Dec 2026. Names, phone numbers, emails and IP addresses are never stored in this page.</footer>
 </div>
@@ -347,14 +359,11 @@ function build() {
   document.querySelectorAll("#att-sort button").forEach(btn => btn.onclick = () => { attSort = btn.dataset.s; document.querySelectorAll("#att-sort button").forEach(x => x.classList.toggle("on", x === btn)); srt(); });
   rows("#visa", VISA); rows("#heard", HEARD, (a, b) => b[1] - a[1]); rows("#pc", PC); rows("#opt", OPT);
   cols("#hour", HOUR, h => h12(h), { minPct: 20, tipName: h => "Registered " + h12(h) + " to " + h12(h + 1) });
-  rows("#door", [["Scanned once", DOOR.once, DOOR.once], ["Scanned twice", DOOR.twice, DOOR.twice]]);
-  $("#door").insertAdjacentHTML("beforeend", `<div class="hint" style="padding:8px">Undone scans: ${DOOR.unscans}. “Already scanned” alerts: ${DOOR.dupAlerts}. No ticket was rejected as unknown.</div>`);
 }
 // Bookings sharing an IP address (no addresses stored): [reference, brand, flagged duplicate, days before event, time, attended]
 const IPB = ["IAUK","Career Advisers","Students Club","Student Paradise","Sky Consultants","Study Icon","Kings Consultancy","Study Planners","Students4UK"];
 const IPG = [[["IAUK-CAN-HEY8Y",0,0,1,"22:25",0],["IAUK-CAN-QKPZP",0,0,1,"22:27",0],["IAUK-CAN-HDKRD",0,0,1,"22:29",0],["IAUK-CAN-LDRW5",0,0,1,"22:30",0],["IAUK-CAN-SLUUU",0,0,1,"22:31",0],["IAUK-CAN-5T897",0,0,1,"22:32",0],["IAUK-CAN-7EPK3",0,1,1,"22:34",0],["IAUK-CAN-SCEZV",0,0,1,"22:35",0],["IAUK-CAN-Q8KB2",0,0,1,"22:36",0],["IAUK-CAN-G662L",0,0,1,"22:38",0],["IAUK-CAN-V2NH2",0,0,1,"22:39",0],["IAUK-CAN-95J3G",0,0,1,"22:40",0],["IAUK-CAN-3CPBF",0,0,1,"22:41",0],["IAUK-CAN-FJSYB",0,0,1,"22:42",0],["IAUK-CAN-K4TXS",0,0,1,"22:43",0]],[["CAD-CAN-DA3FE",1,0,3,"18:16",0],["CAD-CAN-24M6F",1,0,3,"18:17",0],["CAD-CAN-RW2EF",1,0,3,"18:19",0],["CAD-CAN-5GB74",1,0,3,"18:20",0],["CAD-CAN-LQ9Q7",1,0,3,"18:46",0],["CAD-CAN-3VEGA",1,0,3,"18:48",0],["CAD-CAN-YBRJQ",1,0,3,"18:49",0],["CAD-CAN-R4T7Y",1,0,3,"18:52",0],["CAD-CAN-AWM62",1,0,3,"18:54",0],["CAD-CAN-ZBGW5",1,0,3,"18:56",0],["CAD-CAN-5LKK5",1,0,3,"18:58",0],["CAD-CAN-WDT5A",1,0,3,"19:01",0],["CAD-CAN-N869X",1,0,3,"19:03",0]],[["SC-CAN-LHUNH",2,0,7,"07:10",0],["SC-CAN-KZC6L",2,0,7,"07:13",0],["SC-CAN-KT594",2,1,7,"07:15",0],["SC-CAN-QVQQQ",2,0,7,"07:17",0],["SC-CAN-ZP577",2,0,7,"07:19",0],["SC-CAN-YC825",2,0,7,"07:21",0],["SC-CAN-X2V7Y",2,0,7,"07:22",0],["SC-CAN-XTHTZ",2,0,7,"07:24",0],["SC-CAN-ZKLMY",2,0,7,"07:26",0],["SC-CAN-XLXRY",2,0,7,"07:28",0]],[["CAD-CAN-ZG86C",1,0,4,"15:03",0],["CAD-CAN-VHJQV",1,0,4,"15:06",0],["CAD-CAN-587Q7",1,0,4,"15:08",0],["CAD-CAN-XC34K",1,0,4,"15:10",1],["CAD-CAN-RJL89",1,0,4,"15:13",0]],[["SPD-CAN-QUEJN",3,0,8,"16:45",0],["SPD-CAN-XJ69Q",3,0,8,"16:51",0],["SPD-CAN-5M36D",3,0,8,"16:55",0],["SPD-CAN-XUEWD",3,0,8,"16:59",0]],[["SKY-CAN-ZEKPF",4,0,4,"12:04",0],["SKY-CAN-J57BX",4,0,4,"12:11",0],["SKY-CAN-9B8NS",4,0,4,"12:25",0],["SKY-CAN-YPD7N",4,1,4,"12:37",0]],[["SI-CAN-NETPU",5,0,4,"19:23",0],["SI-CAN-CNT2D",5,0,4,"19:25",0],["SI-CAN-C4L2C",5,0,4,"19:29",1],["SI-CAN-CKSJL",5,0,4,"19:30",0]],[["SC-CAN-YVYM6",2,0,16,"12:46",0],["SC-CAN-36CLV",2,0,16,"12:48",0],["SC-CAN-48Q8K",2,1,16,"12:50",0]],[["CAD-CAN-8A5U2",1,0,2,"12:19",0],["CAD-CAN-XX5BM",1,0,2,"12:21",0],["CAD-CAN-JYUTN",1,0,2,"12:23",0]],[["SC-CAN-5JLJR",2,1,15,"15:20",0],["SC-CAN-H9EED",2,1,15,"15:23",0]],[["SC-CAN-56F2V",2,0,11,"10:41",0],["SC-CAN-NFYLC",2,0,11,"10:44",0]],[["IAUK-CAN-ATDEY",0,0,11,"19:42",0],["IAUK-CAN-MP68B",0,1,11,"19:44",0]],[["SI-CAN-ZPMPW",5,0,9,"14:41",0],["SI-CAN-2Q5W9",5,1,9,"14:45",0]],[["SPD-CAN-4HLJ2",3,0,8,"18:10",0],["SPD-CAN-JZ5XA",3,0,8,"18:15",0]],[["KCO-CAN-V28ZF",6,0,1,"14:34",1],["KCO-CAN-GZJFH",6,0,1,"14:36",1]],[["SPL-CAN-2ZK4A",7,0,0,"09:14",0],["SPL-CAN-R49JH",7,0,0,"10:57",0]],[["SPL-CAN-Y8FKW",7,0,0,"09:49",0],["SPL-CAN-6LH4P",7,0,0,"09:50",0]],[["KCO-CAN-WL84Y",6,0,0,"14:25",1],["S4U-CAN-4A3RA",8,0,0,"15:39",1]]];
 function extras() {
-  rows("#raffle", [["Given a raffle ticket", 29, 28], ["No raffle ticket", 29, 1]]);
   rows("#cities", [["Manchester, 5 Nov", 878, 230], ["Birmingham, 12 Nov", 687, 148], ["Canterbury, 2 Dec", 270, 29]]);
   const all = IPG.flat();
   $("#ip-cap").textContent = `${IPG.length} IP addresses sent more than one booking (${all.length} bookings, ${all.filter(r => !r[2]).length} not flagged as duplicate, ${all.filter(r => r[5]).length} attended). Struck through = flagged duplicate in the sheet. One IP can be shared Wi-Fi or staff entering bookings in a row, so this is a prompt to check, not proof.`;
@@ -369,6 +378,7 @@ $("#theme").onclick = () => { const n = document.documentElement.dataset.theme =
 $("#print").onclick = () => print();
 build();
 extras();
+addEventListener("beforeprint", () => document.querySelectorAll("details").forEach(d => d.open = true));
 </script>
 </body>
 </html>
