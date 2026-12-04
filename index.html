@@ -330,6 +330,8 @@ const FIX_BEFORE = new Date(2026, 11, 3);   // the date moves above and the city
 const donePage = (label, date) => date && date < FIX_BEFORE && /^(birmingham|manchester|canterbury)/i.test(label) ? label.toLowerCase().split(/[^a-z]/)[0] + ".html" : "";
 // Times of the evenings before FIX_BEFORE, by city.
 const PAST_TIMES = { london: "Doors 5:00pm · Dinner 6:00pm", manchester: "Doors 5:00pm · Dinner 6:00pm", birmingham: "Doors 5:00pm · Dinner 6:00pm", canterbury: "Doors 2:00pm · Dinner 3:00pm" };
+// Brands that changed name: their earlier bookings count under the new name (IAUK became Student Advisers, 4 Dec 2026).
+const BRAND_RENAME = { "iauk": "Student Advisers" };
 const REFRESH_MS = 120000;
 const DEFAULT_SHEET = { id: "1n66qcAVbnR2s8TdpvAn1DhSrcF59yldMhJuH4bzPLdQ", gid: "0" };   // stats-only copy of the seat requests (no names, phones or emails); a #sheet=… link overrides it
 const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
@@ -399,7 +401,7 @@ function buildRows(text) {
   const col = n => idx[n.toLowerCase()];
   for (const need of ["Submitted at", "Brand", "Event"]) if (col(need) === undefined) throw new Error(`The sheet has no “${need}” column. Is this the Seat requests tab?`);
   const g = (r, n) => { const i = col(n); return i === undefined ? "" : (r[i] || "").trim(); };
-  const same = (v, bag) => { if (!v) return ""; const k = v.toLowerCase().replace(/\s+/g, " "); return bag[k] || (bag[k] = canon(v)); };   // brands differing only by capitals or spacing merge
+  const same = (v, bag) => { if (!v) return ""; v = BRAND_RENAME[v.trim().toLowerCase()] || v; const k = v.toLowerCase().replace(/\s+/g, " "); return bag[k] || (bag[k] = canon(v)); };   // brands differing only by capitals or spacing merge
   const brands = {};
   const rows = [];
   for (const r of R.slice(1)) {
