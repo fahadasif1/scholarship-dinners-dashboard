@@ -115,6 +115,7 @@ button.ico svg{margin:0}
 .ev.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset}
 .ev .when{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
 .ev .city{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+.ev .city small{display:block;font-size:13px;font-weight:600;letter-spacing:0;color:var(--c);margin-top:2px}
 .ev .venue{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
 .ev .venue b{display:block;font-weight:600;color:var(--ink)}
 .ev .venue span{display:block}
@@ -552,7 +553,7 @@ function renderEvents() {
     const time = added ? added.time : o.date && o.date < FIX_BEFORE ? PAST_TIMES[city.trim().toLowerCase()] : "";
     return `<button type="button" class="ev ${F.event && F.event.has(label) ? "sel" : ""}" style="--c:${c}" data-ev="${esc(label)}" ${sel && !F.event.has(label) ? 'aria-pressed="false"' : ""}>
       <div class="when">${esc(when || "")}${dtxt ? " · " + dtxt : ""}</div>
-      <div class="city">${esc(city)}</div>
+      <div class="city">${esc(city)}${added ? ` <small>(Scholarships Evening)</small>` : ""}</div>
       ${venue ? `<div class="venue"><b>${esc(venue[0])}</b>${venue.slice(1).map(x => `<span>${esc(x)}</span>`).join("")}${time ? `<span class="time">${esc(time)}</span>` : ""}</div>` : ""}
       <div class="big">${fmt(o.n)}<small>seat requests</small></div>
       <div class="meter"><i style="width:${o.n / max * 100}%"></i></div>
