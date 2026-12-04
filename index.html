@@ -327,6 +327,8 @@ const NEW_EVENTS = {
 };
 const FIX_BEFORE = new Date(2026, 11, 3);   // the date moves above and the city pages only belong to evenings before this day
 const donePage = (label, date) => date && date < FIX_BEFORE && /^(birmingham|manchester|canterbury)/i.test(label) ? label.toLowerCase().split(/[^a-z]/)[0] + ".html" : "";
+// Times of the evenings before FIX_BEFORE, by city.
+const PAST_TIMES = { london: "Doors 5:00pm · Dinner 6:00pm", manchester: "Doors 5:00pm · Dinner 6:00pm", birmingham: "Doors 5:00pm · Dinner 6:00pm", canterbury: "Doors 2:00pm · Dinner 3:00pm" };
 const REFRESH_MS = 120000;
 const DEFAULT_SHEET = { id: "1n66qcAVbnR2s8TdpvAn1DhSrcF59yldMhJuH4bzPLdQ", gid: "0" };   // stats-only copy of the seat requests (no names, phones or emails); a #sheet=… link overrides it
 const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
@@ -547,10 +549,11 @@ function renderEvents() {
     const dtxt = days === null ? "" : days > 1 ? `in ${days} days` : days === 1 ? "tomorrow" : days === 0 ? "today" : "done";
     const c = evColor[label];
     const added = NEW_EVENTS[label], venue = added ? added.venue : VENUES[city.trim().toLowerCase()];
+    const time = added ? added.time : o.date && o.date < FIX_BEFORE ? PAST_TIMES[city.trim().toLowerCase()] : "";
     return `<button type="button" class="ev ${F.event && F.event.has(label) ? "sel" : ""}" style="--c:${c}" data-ev="${esc(label)}" ${sel && !F.event.has(label) ? 'aria-pressed="false"' : ""}>
       <div class="when">${esc(when || "")}${dtxt ? " · " + dtxt : ""}</div>
       <div class="city">${esc(city)}</div>
-      ${venue ? `<div class="venue"><b>${esc(venue[0])}</b>${venue.slice(1).map(x => `<span>${esc(x)}</span>`).join("")}${added ? `<span class="time">${esc(added.time)}</span>` : ""}</div>` : ""}
+      ${venue ? `<div class="venue"><b>${esc(venue[0])}</b>${venue.slice(1).map(x => `<span>${esc(x)}</span>`).join("")}${time ? `<span class="time">${esc(time)}</span>` : ""}</div>` : ""}
       <div class="big">${fmt(o.n)}<small>seat requests</small></div>
       <div class="meter"><i style="width:${o.n / max * 100}%"></i></div>
       <div class="row"><span>Tickets sent ${fmt(o.t)}</span><span>Checked in ${fmt(o.c)}</span></div>
